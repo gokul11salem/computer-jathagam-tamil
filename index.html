@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital Astro Nilayam - கம்ப்யூட்டர் ஜாதகம்</title>
+<style>
+  :root{
+    --brand-maroon:#7a1220;
+    --brand-gold:#c9922a;
+    --ink:#1a1a1a;
+    --line:#000;
+    --paper:#fff;
+    --panel-bg:#f4efe6;
+  }
+
+  * { box-sizing: border-box; }
+
+  body{
+    font-family: 'Noto Sans Tamil', 'Latha', Arial, sans-serif;
+    background:#e9e9e9;
+    margin:0;
+    padding:0;
+    color:var(--ink);
+  }
+
+  h1,h2,h3{ margin:0; }
+
+  /* =========================================================
+     SCREEN-ONLY: INPUT FORM & ADMIN PANEL
+     ========================================================= */
+  #appShell{
+    max-width:1000px;
+    margin:20px auto;
+    padding:0 16px 60px;
+  }
+
+  #appTitleBar{
+    text-align:center;
+    padding:14px 0;
+  }
+  #appTitleBar h1{
+    font-size:22px;
+    color:var(--brand-maroon);
+  }
+  #appTitleBar p{
+    margin:4px 0 0;
+    font-size:13px;
+    color:#555;
+  }
+
+  .panel{
+    background:var(--paper);
+    border:1px solid #ccc;
+    border-radius:8px;
+    padding:18px 20px;
+    margin-bottom:22px;
+    box-shadow:0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .panel-title{
+    font-size:16px;
+    font-weight:bold;
+    color:var(--brand-maroon);
+    border-bottom:2px solid var(--brand-gold);
+    padding-bottom:8px;
+    margin-bottom:16px;
+  }
+
+  .form-grid{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:14px 24px;
+  }
+
+  .form-field{
+    display:flex;
+    flex-direction:column;
+  }
+
+  .form-field label{
+    font-size:12.5px;
+    font-weight:600;
+    margin-bottom:4px;
+    color:#333;
+  }
+
+  .form-field label .en{
+    font-weight:400;
+    color:#777;
+    font-size:11px;
+  }
+
+  .form-field input,
+  .form-field select,
+  .form-field textarea{
+    padding:7px 9px;
+    font-size:13.5px;
+    border:1px solid #bbb;
+    border-radius:4px;
+    font-family:inherit;
+  }
+
+  .form-field.full-span{
+    grid-column:1 / -1;
+  }
+
+  .form-actions{
+    margin-top:20px;
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+
+  .btn{
+    padding:10px 22px;
+    font-size:14px;
+    border-radius:5px;
+    border:none;
+    cursor:pointer;
+    font-weight:600;
+  }
+  .btn-primary{
+    background:var(--brand-maroon);
+    color:#fff;
+  }
+  .btn-secondary{
+    background:#fff;
+    color:var(--brand-maroon);
+    border:1px solid var(--brand-maroon);
+  }
+  .btn-print{
+    background:var(--brand-gold);
+    color:#2a1c00;
+  }
+
+  .app-view{
+    width:100%;
+  }
+
+  .preview-toolbar{
+    max-width:210mm;
+    margin:0 auto 12px;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+    padding:10px 4px;
+  }
+
+  /* =========================================================
+     PRINT DOCUMENT (A4 sheet)
+     ========================================================= */
+  #printWrapper{
+    background:#ccc;
+    padding:24px 0;
+  }
+
+  #horoscopeSheet{
+    width:210mm;
+    min-height:297mm;
+    margin:0 auto;
+    background:var(--paper);
+    padding:9mm 8mm;
+    box-shadow:0 0 8px rgba(0,0,0,0.3);
+    font-size:12px;
+    line-height:1.4;
+    color:#000;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+
+  /* ---- Double-border frame mimicking classic Tamil print jathakam sheets ---- */
+  #docFrame{
+    border:3px double var(--line);
+    padding:5mm 6mm;
+    position:relative;
+    min-height:279mm;
+  }
+  #docFrame::before{
+    content:"";
+    position:absolute;
+    inset:5px;
+    border:1px solid var(--line);
+    pointer-events:none;
+  }
+
+  #horoscopeSheet,
+  #horoscopeSheet *{
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+
+  /* ---- Top Header Bar ---- */
+  #docHeaderBar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border:2px solid var(--line);
+    padding:8px 12px;
+    gap:10px;
+  }
+
+  #docHeaderLeftIcon,
+  #docHeaderRightIcon{
+    width:60px;
+    height:60px;
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:34px;
+    border:1px solid #999;
+    border-radius:50%;
+    color:var(--brand-maroon);
+  }
+
+  #docHeaderCenter{
+    flex:1;
+    text-align:center;
+  }
+
+  #docShopName{
+    font-size:24px;
+    font-weight:800;
+    color:var(--brand-maroon);
+    letter-spacing:0.5px;
+  }
+
+  #docShopSubtitle{
+    font-size:12px;
+    color:#555;
+    margin-top:2px;
+  }
+
+  #docShopAddress{
+    font-size:11.5px;
+    margin-top:3px;
+  }
+
+  #docShopContact{
+    font-size:11.5px;
+    margin-top:2px;
+    font-weight:600;
+  }
+
+  #licenseCreditsBar{
+    text-align:center;
+    background:var(--panel-bg);
+    border-left:2px solid var(--line);
+    border-right:2px solid var(--line);
+    border-bottom:2px solid var(--line);
+    font-size:10px;
+    padding:3px 6px;
+    color:#555;
+    letter-spacing:0.2px;
+  }
+
+  #docMainTitleBar{
+    text-align:center;
+    margin:8px 0 6px;
+    padding:5px 0;
+    border-top:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    background:#fdf6e8;
+  }
+  #docMainTitleBar h2{
+    font-size:17px;
+    color:var(--brand-maroon);
+  }
+
+  /* ---- Two-column Tamil Birth Metadata Table ---- */
+  #birthMetaTable{
+    width:100%;
+    border-collapse:collapse;
+    margin-top:6px;
+  }
+  #birthMetaTable td{
+    border:1px solid var(--line);
+    padding:4px 7px;
+    font-size:11.5px;
+    vertical-align:top;
+  }
+  #birthMetaTable td.meta-label{
+    font-weight:700;
+    width:15%;
+    background:#faf7f0;
+    white-space:nowrap;
+  }
+  #birthMetaTable td.meta-value{
+    width:35%;
+  }
+
+  /* ---- Section Titles ---- */
+  .section-title-bar{
+    text-align:center;
+    background:var(--brand-maroon);
+    color:#fff;
+    font-size:12.5px;
+    font-weight:700;
+    padding:3px 0;
+    margin-top:10px;
+    letter-spacing:0.4px;
+  }
+
+  /* ---- Graha Nilai Table ---- */
+  #grahaNilaiTable{
+    width:100%;
+    border-collapse:collapse;
+    border:1.5px solid var(--line);
+    margin-top:0;
+    font-size:10.8px;
+    table-layout:fixed;
+  }
+  #grahaNilaiTable th,
+  #grahaNilaiTable td{
+    border:1px solid var(--line);
+    padding:3px 4px;
+    text-align:center;
+    overflow:hidden;
+    white-space:nowrap;
+  }
+  #grahaNilaiTable th{
+    background:#eee3cf;
+    font-weight:700;
+    font-size:10.5px;
+    padding:4px 3px;
+    letter-spacing:0.2px;
+  }
+  #grahaNilaiTable tbody tr:nth-child(even){
+    background:#fbf9f4;
+  }
+  #grahaNilaiTable td.planet-name-cell{
+    font-weight:700;
+    text-align:left;
+    padding-left:6px;
+  }
+  #grahaNilaiTable th.col-graha{ width:13%; }
+  #grahaNilaiTable th.col-degree{ width:12%; }
+  #grahaNilaiTable th.col-natchathiram{ width:14%; }
+  #grahaNilaiTable th.col-padam{ width:8%; }
+  #grahaNilaiTable th.col-nat-athipathi{ width:12%; }
+  #grahaNilaiTable th.col-rasi{ width:12%; }
+  #grahaNilaiTable th.col-navamsam{ width:12%; }
+  #grahaNilaiTable th.col-nilai{ width:12%; }
+
+  /* ---- Charts row: Rasi + Navamsam ---- */
+  #chartsRow{
+    display:flex;
+    gap:12px;
+    margin-top:10px;
+  }
+
+  .chart-block{
+    flex:1;
+  }
+
+  .chart-block-title{
+    text-align:center;
+    font-weight:700;
+    font-size:12px;
+    background:#eee3cf;
+    border:1px solid var(--line);
+    border-bottom:none;
+    padding:3px 0;
+  }
+
+  .rasi-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    grid-template-rows:repeat(4, 1fr);
+    border:2px solid var(--line);
+    aspect-ratio:1/1;
+    width:100%;
+    background:var(--line);
+    gap:1px;
+  }
+
+  .rasi-cell{
+    background:var(--paper);
+    font-size:10px;
+    padding:3px;
+    overflow:hidden;
+    position:relative;
+  }
+
+  .rasi-cell .house-num{
+    position:absolute;
+    top:1px;
+    left:3px;
+    font-size:8px;
+    color:#999;
+    font-weight:400;
+  }
+
+  .rasi-cell .house-rasi-name{
+    position:absolute;
+    top:1px;
+    right:3px;
+    font-size:7.5px;
+    color:#888;
+  }
+
+  .rasi-cell .house-planets{
+    margin-top:10px;
+    font-size:10.5px;
+    font-weight:700;
+    text-align:center;
+    line-height:1.25;
+  }
+
+  /* Center block: 2x2 span merged into a single seamless cell (no internal grid lines) */
+  .rasi-center{
+    grid-column:2 / span 2;
+    grid-row:2 / span 2;
+    background:#fdf9f0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+  .rasi-center .center-title{
+    font-size:13px;
+    font-weight:800;
+    color:var(--brand-maroon);
+    letter-spacing:0.5px;
+  }
+  .rasi-center .center-sub{
+    font-size:8px;
+    color:#888;
+    margin-top:2px;
+  }
+
+  /* ---- Lagnam (லக்) diagonal cut-line indicator ----
+     A crisp diagonal stroke cut across the house corner, the traditional
+     mark used in Tamil print jathakams to flag the ascendant box. */
+  .rasi-cell.lagnam-house{
+    background:
+      linear-gradient(135deg,
+        transparent calc(50% - 0.75px),
+        var(--brand-maroon) calc(50% - 0.75px),
+        var(--brand-maroon) calc(50% + 0.75px),
+        transparent calc(50% + 0.75px));
+  }
+  .rasi-cell.lagnam-house .lagnam-tag{
+    position:absolute;
+    bottom:1px;
+    left:3px;
+    font-size:7.5px;
+    font-weight:700;
+    color:var(--brand-maroon);
+    background:var(--paper);
+    padding:0 2px;
+    line-height:1.3;
+  }
+
+  /* ---- Dasa Iruppu ---- */
+  #dasaIruppuSection{
+    margin-top:10px;
+  }
+  #dasaIruppuTable{
+    width:100%;
+    border-collapse:collapse;
+    font-size:10.5px;
+  }
+  #dasaIruppuTable th,
+  #dasaIruppuTable td{
+    border:1px solid var(--line);
+    padding:3px 5px;
+    text-align:center;
+  }
+  #dasaIruppuTable th{
+    background:#eee3cf;
+  }
+
+  /* ---- Footer ---- */
+  #docFooter{
+    margin-top:14px;
+    border-top:1px solid var(--line);
+    padding-top:6px;
+    display:flex;
+    justify-content:space-between;
+    font-size:10px;
+    color:#555;
+  }
+
+  /* =========================================================
+     PRINT MEDIA RULES
+     ========================================================= */
+  /* =========================================================
+     PRINT MEDIA RULES - STRICT SINGLE A4 PAGE
+     ========================================================= */
+  @media print{
+    html, body{
+      background:#fff;
+      width:210mm;
+      height:297mm;
+      margin:0;
+      padding:0;
+      overflow:hidden;
+    }
+
+    /* Hide every screen-only control: input forms, admin panel, action buttons */
+    #appTitleBar,
+    #formView,
+    #inputPanel,
+    #adminPanel,
+    .preview-toolbar,
+    .no-print{
+      display:none !important;
+    }
+
+    #appShell{
+      max-width:none;
+      margin:0;
+      padding:0;
+    }
+
+    #previewView{
+      display:block !important;
+    }
+
+    #printWrapper{
+      background:#fff;
+      padding:0;
+      margin:0;
+      width:210mm;
+      height:297mm;
+      overflow:hidden;
+    }
+
+    /* Fixed single-page box: fills the printable area exactly and
+       clips anything that would otherwise flow onto a 2nd page. */
+    #horoscopeSheet{
+      display:block !important;
+      box-shadow:none;
+      width:210mm;
+      height:297mm;
+      margin:0;
+      padding:5mm 6mm;
+      overflow:hidden;
+      page-break-after:avoid;
+      page-break-inside:avoid;
+    }
+
+    #docFrame{
+      height:100%;
+      min-height:0;
+      padding:4mm 5mm;
+      overflow:hidden;
+      transform-origin:top center;
+    }
+    #docFrame::before{
+      inset:4px;
+    }
+
+    /* Prevent internal blocks from splitting awkwardly if the page is tight */
+    #docHeaderBar,
+    #birthMetaTable,
+    #grahaNilaiTable,
+    #chartsRow,
+    #dasaIruppuSection,
+    #docFooter{
+      page-break-inside:avoid;
+      break-inside:avoid;
+    }
+
+    a[href]::after{ content:""; }
+
+    @page{
+      size:A4;
+      margin:0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div id="appShell">
+
+  <!-- =========================================================
+       FORM VIEW (screen only - hidden entirely when printing)
+       ========================================================= -->
+  <div id="formView" class="app-view">
+  <div id="appTitleBar">
+    <h1>Digital Astro Nilayam</h1>
+    <p>கம்ப்யூட்டர் ஜாதகம் - Tamil Horoscope Generator</p>
+  </div>
+
+  <!-- =========================================================
+       ADMIN / BRANDING PANEL (Shop Details)
+       ========================================================= -->
+  <div class="panel no-print" id="adminPanel">
+    <div class="panel-title">Shop / Branding Details (கடை விவரங்கள்)</div>
+    <form id="adminForm">
+      <div class="form-grid">
+
+        <div class="form-field">
+          <label for="shopNameInput">Shop Name <span class="en">/ கடையின் பெயர்</span></label>
+          <input type="text" id="shopNameInput" name="shopNameInput" value="Digital Astro Nilayam">
+        </div>
+
+        <div class="form-field">
+          <label for="shopPhoneInput">Phone Number <span class="en">/ தொலைபேசி எண்</span></label>
+          <input type="tel" id="shopPhoneInput" name="shopPhoneInput" placeholder="e.g. 98765 43210">
+        </div>
+
+        <div class="form-field full-span">
+          <label for="shopAddressInput">Address <span class="en">/ முகவரி</span></label>
+          <textarea id="shopAddressInput" name="shopAddressInput" rows="2" placeholder="Shop address, street, city, district, pincode"></textarea>
+        </div>
+
+        <div class="form-field">
+          <label for="shopEmailInput">Email <span class="en">/ மின்னஞ்சல்</span></label>
+          <input type="email" id="shopEmailInput" name="shopEmailInput" placeholder="shop@example.com">
+        </div>
+
+        <div class="form-field">
+          <label for="shopLicenseInput">Software License Credits</label>
+          <input type="text" id="shopLicenseInput" name="shopLicenseInput" value="Licensed Software - Digital Astro Nilayam Panchangam Engine">
+        </div>
+
+      </div>
+    </form>
+  </div>
+
+  <!-- =========================================================
+       BIRTH DETAILS INPUT FORM
+       ========================================================= -->
+  <div class="panel no-print" id="inputPanel">
+    <div class="panel-title">Birth Details (பிறப்பு விவரங்கள்)</div>
+    <form id="birthDetailsForm">
+      <div class="form-grid">
+
+        <div class="form-field">
+          <label for="nameInput">Name <span class="en">/ பெயர்</span></label>
+          <input type="text" id="nameInput" name="nameInput" required>
+        </div>
+
+        <div class="form-field">
+          <label for="genderInput">Gender <span class="en">/ பாலினம்</span></label>
+          <select id="genderInput" name="genderInput">
+            <option value="ஆண்">ஆண் (Male)</option>
+            <option value="பெண்">பெண் (Female)</option>
+            <option value="மற்றவை">மற்றவை (Other)</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="fatherNameInput">Father's Name <span class="en">/ தந்தை பெயர்</span></label>
+          <input type="text" id="fatherNameInput" name="fatherNameInput">
+        </div>
+
+        <div class="form-field">
+          <label for="motherNameInput">Mother's Name <span class="en">/ தாய் பெயர்</span></label>
+          <input type="text" id="motherNameInput" name="motherNameInput">
+        </div>
+
+        <div class="form-field">
+          <label for="dobInput">Date of Birth <span class="en">/ பிறந்த தேதி</span></label>
+          <input type="date" id="dobInput" name="dobInput" required>
+        </div>
+
+        <div class="form-field">
+          <label for="tobInput">Birth Time <span class="en">/ பிறந்த நேரம்</span></label>
+          <input type="time" id="tobInput" name="tobInput" step="1" required>
+        </div>
+
+        <div class="form-field">
+          <label for="birthPlaceInput">Birth Place <span class="en">/ பிறந்த இடம்</span></label>
+          <input type="text" id="birthPlaceInput" name="birthPlaceInput" placeholder="Town / District / State">
+        </div>
+
+        <div class="form-field">
+          <label for="timeCorrectionInput">Time Correction <span class="en">(mins)</span></label>
+          <input type="number" id="timeCorrectionInput" name="timeCorrectionInput" placeholder="e.g. -2" step="0.01">
+        </div>
+
+        <div class="form-field">
+          <label for="latitudeInput">Latitude <span class="en">/ அட்சரேகை</span></label>
+          <input type="text" id="latitudeInput" name="latitudeInput" placeholder="e.g. 13.0827 N">
+        </div>
+
+        <div class="form-field">
+          <label for="longitudeInput">Longitude <span class="en">/ தீர்க்கரேகை</span></label>
+          <input type="text" id="longitudeInput" name="longitudeInput" placeholder="e.g. 80.2707 E">
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-primary" id="generateBtn">ஜாதகம் உருவாக்கு (Generate)</button>
+        <button type="reset" class="btn btn-secondary" id="resetBtn">Reset</button>
+      </div>
+    </form>
+  </div>
+
+  </div><!-- /#formView -->
+
+  <!-- =========================================================
+       PREVIEW VIEW (screen only container; printWrapper inside
+       is what actually renders on the printed page)
+       ========================================================= -->
+  <div id="previewView" class="app-view" style="display:none;">
+
+    <div class="preview-toolbar no-print">
+      <button type="button" class="btn btn-secondary" id="backToFormBtn">&larr; விவரங்களை திருத்து (Edit Details)</button>
+      <button type="button" class="btn btn-print" id="printJathagamBtn">ஜாதகம் அச்சிடு (Print Jathagam)</button>
+    </div>
+
+  <!-- =========================================================
+       PRINT DOCUMENT: HOROSCOPE SHEET
+       ========================================================= -->
+  <div id="printWrapper">
+    <div id="horoscopeSheet">
+     <div id="docFrame">
+
+      <!-- Top Header Bar -->
+      <div id="docHeaderBar">
+        <div id="docHeaderLeftIcon">&#0968;</div>
+        <div id="docHeaderCenter">
+          <div id="docShopName">Digital Astro Nilayam</div>
+          <div id="docShopSubtitle">கம்ப்யூட்டர் ஜாதகம்</div>
+          <div id="docShopAddress">&nbsp;</div>
+          <div id="docShopContact">&nbsp;</div>
+        </div>
+        <div id="docHeaderRightIcon">&#0968;</div>
+      </div>
+      <div id="licenseCreditsBar">Licensed Software - Digital Astro Nilayam Panchangam Engine</div>
+
+      <div id="docMainTitleBar">
+        <h2>ஜாதக குறிப்பு</h2>
+      </div>
+
+      <!-- Two-column Tamil Birth Metadata Table -->
+      <table id="birthMetaTable">
+        <tbody>
+          <tr>
+            <td class="meta-label">பெயர்</td>
+            <td class="meta-value" id="metaName">&nbsp;</td>
+            <td class="meta-label">பாலினம்</td>
+            <td class="meta-value" id="metaGender">&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="meta-label">தந்தை பெயர்</td>
+            <td class="meta-value" id="metaFatherName">&nbsp;</td>
+            <td class="meta-label">தாய் பெயர்</td>
+            <td class="meta-value" id="metaMotherName">&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="meta-label">பிறந்த தேதி</td>
+            <td class="meta-value" id="metaDob">&nbsp;</td>
+            <td class="meta-label">பிறந்த நேரம்</td>
+            <td class="meta-value" id="metaTob">&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="meta-label">பிறந்த இடம்</td>
+            <td class="meta-value" id="metaBirthPlace">&nbsp;</td>
+            <td class="meta-label">அட்ச/தீர்க்க ரேகை</td>
+            <td class="meta-value" id="metaLatLong">&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="meta-label">லக்னம்</td>
+            <td class="meta-value" id="metaLagnam">&nbsp;</td>
+            <td class="meta-label">ராசி / நட்சத்திரம் / பாதம்</td>
+            <td class="meta-value" id="metaRasiNatchathiramPadam">&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="meta-label">திதி</td>
+            <td class="meta-value" id="metaThithi">&nbsp;</td>
+            <td class="meta-label">யோகம்</td>
+            <td class="meta-value" id="metaYogam">&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="meta-label">கரணம்</td>
+            <td class="meta-value" id="metaKaranam">&nbsp;</td>
+            <td class="meta-label">தமிழ் தேதி / மாதம்</td>
+            <td class="meta-value" id="metaTamilDayDate">&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="meta-label">சூரிய உதயம் / அஸ்தமனம்</td>
+            <td class="meta-value" id="metaSunriseSunset">&nbsp;</td>
+            <td class="meta-label">உதயாதி நாழிகை</td>
+            <td class="meta-value" id="metaUdayathiNazhigai">&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="meta-label">நட்சத்திர எழுத்து</td>
+            <td class="meta-value" id="metaNatchathiraEzhuthu">&nbsp;</td>
+            <td class="meta-label">யோக / அவயோகம்</td>
+            <td class="meta-value" id="metaYogaAvayogam">&nbsp;</td>
+          </tr>
+          <tr>
+            <td class="meta-label">நேர திருத்தம்</td>
+            <td class="meta-value" id="metaTimeCorrection">&nbsp;</td>
+            <td class="meta-label">&nbsp;</td>
+            <td class="meta-value">&nbsp;</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Nirayana Graha Nilai Table -->
+      <div class="section-title-bar">நிராயன கிரக நிலைகள் (Nirayana Graha Nilai)</div>
+      <table id="grahaNilaiTable">
+        <thead>
+          <tr id="grahaNilaiHeaderRow">
+            <th class="col-graha">கிரகங்கள்</th>
+            <th class="col-degree">பாகை-கலை</th>
+            <th class="col-natchathiram">நட்சத்திரம்</th>
+            <th class="col-padam">பாதம்</th>
+            <th class="col-nat-athipathi">நட்-அதிபதி</th>
+            <th class="col-rasi">ராசி</th>
+            <th class="col-navamsam">நவாம்சம்</th>
+            <th class="col-nilai">நிலை</th>
+          </tr>
+        </thead>
+        <tbody id="grahaNilaiBody">
+          <!-- Planet rows populated dynamically -->
+        </tbody>
+      </table>
+
+      <!-- Rasi and Navamsam Chart Grids -->
+      <div id="chartsRow">
+        <div class="chart-block">
+          <div class="chart-block-title">ராசி சக்கரம் (Rasi Chart)</div>
+          <div class="rasi-grid" id="rasiChartGrid">
+            <div class="rasi-cell" id="rasiHouse12"><span class="house-num">12</span><div class="house-planets" id="rasiHouse12Planets"></div></div>
+            <div class="rasi-cell lagnam-house" id="rasiHouse1"><span class="house-num">1</span><span class="lagnam-tag">லக்</span><div class="house-planets" id="rasiHouse1Planets"></div></div>
+            <div class="rasi-cell" id="rasiHouse2"><span class="house-num">2</span><div class="house-planets" id="rasiHouse2Planets"></div></div>
+            <div class="rasi-cell" id="rasiHouse3"><span class="house-num">3</span><div class="house-planets" id="rasiHouse3Planets"></div></div>
+
+            <div class="rasi-cell" id="rasiHouse11"><span class="house-num">11</span><div class="house-planets" id="rasiHouse11Planets"></div></div>
+            <div class="rasi-center" id="rasiChartCenter">
+              <div class="center-title">ராசி</div>
+              <div class="center-sub" id="rasiChartCenterSub">&nbsp;</div>
+            </div>
+            <div class="rasi-cell" id="rasiHouse4"><span class="house-num">4</span><div class="house-planets" id="rasiHouse4Planets"></div></div>
+
+            <div class="rasi-cell" id="rasiHouse10"><span class="house-num">10</span><div class="house-planets" id="rasiHouse10Planets"></div></div>
+            <div class="rasi-cell" id="rasiHouse5"><span class="house-num">5</span><div class="house-planets" id="rasiHouse5Planets"></div></div>
+
+            <div class="rasi-cell" id="rasiHouse9"><span class="house-num">9</span><div class="house-planets" id="rasiHouse9Planets"></div></div>
+            <div class="rasi-cell" id="rasiHouse8"><span class="house-num">8</span><div class="house-planets" id="rasiHouse8Planets"></div></div>
+            <div class="rasi-cell" id="rasiHouse7"><span class="house-num">7</span><div class="house-planets" id="rasiHouse7Planets"></div></div>
+            <div class="rasi-cell" id="rasiHouse6"><span class="house-num">6</span><div class="house-planets" id="rasiHouse6Planets"></div></div>
+          </div>
+        </div>
+
+        <div class="chart-block">
+          <div class="chart-block-title">நவாம்சம் சக்கரம் (Navamsam Chart)</div>
+          <div class="rasi-grid" id="navamsaChartGrid">
+            <div class="rasi-cell" id="navamsaHouse12"><span class="house-num">12</span><div class="house-planets" id="navamsaHouse12Planets"></div></div>
+            <div class="rasi-cell lagnam-house" id="navamsaHouse1"><span class="house-num">1</span><span class="lagnam-tag">நல</span><div class="house-planets" id="navamsaHouse1Planets"></div></div>
+            <div class="rasi-cell" id="navamsaHouse2"><span class="house-num">2</span><div class="house-planets" id="navamsaHouse2Planets"></div></div>
+            <div class="rasi-cell" id="navamsaHouse3"><span class="house-num">3</span><div class="house-planets" id="navamsaHouse3Planets"></div></div>
+
+            <div class="rasi-cell" id="navamsaHouse11"><span class="house-num">11</span><div class="house-planets" id="navamsaHouse11Planets"></div></div>
+            <div class="rasi-center" id="navamsaChartCenter">
+              <div class="center-title">நவாம்சம்</div>
+              <div class="center-sub" id="navamsaChartCenterSub">&nbsp;</div>
+            </div>
+            <div class="rasi-cell" id="navamsaHouse4"><span class="house-num">4</span><div class="house-planets" id="navamsaHouse4Planets"></div></div>
+
+            <div class="rasi-cell" id="navamsaHouse10"><span class="house-num">10</span><div class="house-planets" id="navamsaHouse10Planets"></div></div>
+            <div class="rasi-cell" id="navamsaHouse5"><span class="house-num">5</span><div class="house-planets" id="navamsaHouse5Planets"></div></div>
+
+            <div class="rasi-cell" id="navamsaHouse9"><span class="house-num">9</span><div class="house-planets" id="navamsaHouse9Planets"></div></div>
+            <div class="rasi-cell" id="navamsaHouse8"><span class="house-num">8</span><div class="house-planets" id="navamsaHouse8Planets"></div></div>
+            <div class="rasi-cell" id="navamsaHouse7"><span class="house-num">7</span><div class="house-planets" id="navamsaHouse7Planets"></div></div>
+            <div class="rasi-cell" id="navamsaHouse6"><span class="house-num">6</span><div class="house-planets" id="navamsaHouse6Planets"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dasa Iruppu -->
+      <div id="dasaIruppuSection">
+        <div class="section-title-bar">தசா நிலை (Dasa Iruppu)</div>
+        <table id="dasaIruppuTable">
+          <thead>
+            <tr id="dasaIruppuHeaderRow">
+              <!-- Populated dynamically: தசா நாதன், தொடக்க தேதி, முடிவு தேதி, மீதி வருடம்/மாதம்/நாள் -->
+            </tr>
+          </thead>
+          <tbody id="dasaIruppuBody">
+            <!-- Dasa rows populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer Credits -->
+      <div id="docFooter">
+        <div id="footerLeftText">&copy; <span id="footerYear"></span> Digital Astro Nilayam</div>
+        <div id="footerCenterText" style="text-align:center;">&nbsp;</div>
+        <div id="footerRightText">Generated on <span id="footerGeneratedDate">&nbsp;</span></div>
+      </div>
+
+     </div>
+    </div>
+  </div>
+
+  </div><!-- /#previewView -->
+
+</div>
+
+<script>
+  /* =========================================================
+     APPLICATION STATE & VIEW SWITCHING
+     ========================================================= */
+  var formView    = document.getElementById('formView');
+  var previewView = document.getElementById('previewView');
+
+  function showFormView(){
+    formView.style.display = '';
+    previewView.style.display = 'none';
+    window.scrollTo(0, 0);
+  }
+
+  function showPreviewView(){
+    formView.style.display = 'none';
+    previewView.style.display = '';
+    window.scrollTo(0, 0);
+  }
+
+  /* =========================================================
+     COLLECT INPUT FORM VALUES
+     ========================================================= */
+  function getFormValues(){
+    return {
+      // Shop / admin details
+      shopName:        document.getElementById('shopNameInput').value.trim(),
+      shopAddress:     document.getElementById('shopAddressInput').value.trim(),
+      shopPhone:       document.getElementById('shopPhoneInput').value.trim(),
+      shopEmail:       document.getElementById('shopEmailInput').value.trim(),
+      shopLicense:     document.getElementById('shopLicenseInput').value.trim(),
+
+      // Birth details
+      name:            document.getElementById('nameInput').value.trim(),
+      fatherName:      document.getElementById('fatherNameInput').value.trim(),
+      motherName:      document.getElementById('motherNameInput').value.trim(),
+      gender:          document.getElementById('genderInput').value,
+      dob:             document.getElementById('dobInput').value,
+      tob:             document.getElementById('tobInput').value,
+      birthPlace:      document.getElementById('birthPlaceInput').value.trim(),
+      latitude:        document.getElementById('latitudeInput').value.trim(),
+      longitude:       document.getElementById('longitudeInput').value.trim(),
+      timeCorrection:  document.getElementById('timeCorrectionInput').value.trim()
+    };
+  }
+
+  function setText(elementId, value){
+    var el = document.getElementById(elementId);
+    if (el) { el.textContent = (value && value.length) ? value : '\u00A0'; }
+  }
+
+  function formatDob(isoDate){
+    if (!isoDate) { return ''; }
+    var parts = isoDate.split('-');
+    if (parts.length !== 3) { return isoDate; }
+    return parts[2] + '-' + parts[1] + '-' + parts[0];
+  }
+
+  /* =========================================================
+     BIND COLLECTED VALUES INTO THE PRINT DOCUMENT
+     ========================================================= */
+  function populateHoroscopeSheet(data){
+    // Shop / header branding
+    setText('docShopName', data.shopName || 'Digital Astro Nilayam');
+    setText('docShopAddress', data.shopAddress);
+    var contactParts = [];
+    if (data.shopPhone) { contactParts.push('Ph: ' + data.shopPhone); }
+    if (data.shopEmail) { contactParts.push(data.shopEmail); }
+    setText('docShopContact', contactParts.join('   |   '));
+
+    var licenseBar = document.getElementById('licenseCreditsBar');
+    if (licenseBar) {
+      licenseBar.textContent = data.shopLicense || 'Licensed Software - Digital Astro Nilayam Panchangam Engine';
+    }
+
+    // Birth metadata table
+    setText('metaName', data.name);
+    setText('metaGender', data.gender);
+    setText('metaFatherName', data.fatherName);
+    setText('metaMotherName', data.motherName);
+    setText('metaDob', formatDob(data.dob));
+    setText('metaTob', data.tob);
+    setText('metaBirthPlace', data.birthPlace);
+
+    var latLong = [];
+    if (data.latitude) { latLong.push(data.latitude); }
+    if (data.longitude) { latLong.push(data.longitude); }
+    setText('metaLatLong', latLong.join(' / '));
+
+    setText('metaTimeCorrection', data.timeCorrection);
+
+    // Fields dependent on astrological calculation remain blank
+    // until the panchang engine is wired in a later step.
+  }
+
+  /* =========================================================
+     UI ACTION HANDLERS
+     ========================================================= */
+  document.getElementById('generateBtn').addEventListener('click', function(){
+    var birthForm = document.getElementById('birthDetailsForm');
+    if (birthForm && typeof birthForm.reportValidity === 'function' && !birthForm.reportValidity()) {
+      return;
+    }
+    var data = getFormValues();
+    populateHoroscopeSheet(data);
+    showPreviewView();
+  });
+
+  document.getElementById('backToFormBtn').addEventListener('click', function(){
+    showFormView();
+  });
+
+  document.getElementById('printJathagamBtn').addEventListener('click', function(){
+    window.print();
+  });
+
+  /* =========================================================
+     STRICT SINGLE-PAGE FIT ON PRINT
+     Shrinks the document proportionally (via CSS transform) if
+     its natural content height would overflow one A4 page, so
+     nothing ever spills onto a second sheet.
+     ========================================================= */
+  function fitHoroscopeToSinglePage(){
+    var sheet = document.getElementById('horoscopeSheet');
+    var frame = document.getElementById('docFrame');
+    if (!sheet || !frame) { return; }
+
+    frame.style.transform = 'none';
+
+    var availableHeight = sheet.clientHeight;
+    var neededHeight = frame.scrollHeight;
+
+    if (neededHeight > availableHeight && availableHeight > 0) {
+      var scale = availableHeight / neededHeight;
+      frame.style.transformOrigin = 'top center';
+      frame.style.transform = 'scale(' + scale + ')';
+    }
+  }
+
+  function resetHoroscopeScale(){
+    var frame = document.getElementById('docFrame');
+    if (frame) { frame.style.transform = 'none'; }
+  }
+
+  window.addEventListener('beforeprint', fitHoroscopeToSinglePage);
+  window.addEventListener('afterprint', resetHoroscopeScale);
+
+  /* =========================================================
+     MISC
+     ========================================================= */
+  document.getElementById('footerYear').textContent = new Date().getFullYear();
+  document.getElementById('footerGeneratedDate').textContent = new Date().toLocaleDateString('ta-IN');
+</script>
+
+</body>
+</html>
