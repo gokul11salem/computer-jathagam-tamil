@@ -496,17 +496,6 @@
     transform:rotate(45deg);
     pointer-events:none;
   }
-  .rasi-cell.lagnam-house .lagnam-tag{
-    position:absolute;
-    bottom:1px;
-    left:3px;
-    font-size:7.5px;
-    font-weight:700;
-    color:var(--brand-maroon);
-    background:var(--paper);
-    padding:0 2px;
-    line-height:1.3;
-  }
 
   /* ---- Dasa Iruppu ---- */
   #dasaIruppuSection{
@@ -817,25 +806,6 @@
           <input type="text" id="longitudeInput" name="longitudeInput" placeholder="e.g. 80.2707 E">
         </div>
 
-        <div class="form-field full-span">
-          <label for="manualLagnamInput">Manual Lagnam Override <span class="en">/ லக்னம் தெரிந்தால் தேர்ந்தெடுக்கவும்</span></label>
-          <select id="manualLagnamInput" name="manualLagnamInput">
-            <option value="">தானியங்கி கணிப்பு (Auto Calculation)</option>
-            <option value="மேஷம்">மேஷம்</option>
-            <option value="ரிஷபம்">ரிஷபம்</option>
-            <option value="மிதுனம்">மிதுனம்</option>
-            <option value="கடகம்">கடகம்</option>
-            <option value="சிம்மம்">சிம்மம்</option>
-            <option value="கன்னி">கன்னி</option>
-            <option value="துலாம்">துலாம்</option>
-            <option value="விருச்சிகம்">விருச்சிகம்</option>
-            <option value="தனுசு">தனுசு</option>
-            <option value="மகரம்">மகரம்</option>
-            <option value="கும்பம்">கும்பம்</option>
-            <option value="மீனம்">மீனம்</option>
-          </select>
-        </div>
-
       </div>
 
       <div class="form-actions">
@@ -980,7 +950,7 @@
           <div class="chart-block-title">ராசி சக்கரம் (Rasi Chart)</div>
           <div class="rasi-grid" id="rasiChartGrid">
             <div class="rasi-cell" id="rasiHouse12"><span class="house-num">12</span><div class="house-planets" id="rasiHouse12Planets"></div></div>
-            <div class="rasi-cell lagnam-house" id="rasiHouse1"><span class="house-num">1</span><span class="lagnam-tag">லக்</span><div class="house-planets" id="rasiHouse1Planets"></div></div>
+            <div class="rasi-cell" id="rasiHouse1"><span class="house-num">1</span><div class="house-planets" id="rasiHouse1Planets"></div></div>
             <div class="rasi-cell" id="rasiHouse2"><span class="house-num">2</span><div class="house-planets" id="rasiHouse2Planets"></div></div>
             <div class="rasi-cell" id="rasiHouse3"><span class="house-num">3</span><div class="house-planets" id="rasiHouse3Planets"></div></div>
 
@@ -1005,7 +975,7 @@
           <div class="chart-block-title">நவாம்சம் சக்கரம் (Navamsam Chart)</div>
           <div class="rasi-grid" id="navamsaChartGrid">
             <div class="rasi-cell" id="navamsaHouse12"><span class="house-num">12</span><div class="house-planets" id="navamsaHouse12Planets"></div></div>
-            <div class="rasi-cell lagnam-house" id="navamsaHouse1"><span class="house-num">1</span><span class="lagnam-tag">நல</span><div class="house-planets" id="navamsaHouse1Planets"></div></div>
+            <div class="rasi-cell" id="navamsaHouse1"><span class="house-num">1</span><div class="house-planets" id="navamsaHouse1Planets"></div></div>
             <div class="rasi-cell" id="navamsaHouse2"><span class="house-num">2</span><div class="house-planets" id="navamsaHouse2Planets"></div></div>
             <div class="rasi-cell" id="navamsaHouse3"><span class="house-num">3</span><div class="house-planets" id="navamsaHouse3Planets"></div></div>
 
@@ -1113,8 +1083,7 @@
       birthPlace:      placeParts.join(', '),
       latitude:        document.getElementById('latitudeInput').value.trim(),
       longitude:       document.getElementById('longitudeInput').value.trim(),
-      timeCorrection:  document.getElementById('timeCorrectionInput').value.trim(),
-      manualLagnam:    document.getElementById('manualLagnamInput').value
+      timeCorrection:  document.getElementById('timeCorrectionInput').value.trim()
     };
   }
 
@@ -1716,23 +1685,9 @@
       setText('metaKaranam', getKaranam(sun.lon, moon.lon));
       setText('metaTamilDayDate', getTamilDayDate(siderealLon.sun));
 
-      // ---- Manual Lagnam Override: if the astrologer already knows the
-      //      correct Lagnam rasi, force it here (keeping the auto-calculated
-      //      degree-within-sign as the best available estimate) so every
-      //      downstream house/chart placement lines up against it. ----
-      var isManualLagnam = false;
-      if (data.manualLagnam) {
-        var manualIdx = RASI_NAMES.indexOf(data.manualLagnam);
-        if (manualIdx !== -1) {
-          var autoDegInSign = siderealLon.lagnam - getRasiIndex(siderealLon.lagnam) * 30;
-          siderealLon.lagnam = normalizeDeg(manualIdx * 30 + autoDegInSign);
-          isManualLagnam = true;
-        }
-      }
-
       // ---- Lagnam + Rasi/Natchathiram/Padam meta ----
       var lagnaRasiIdx = getRasiIndex(siderealLon.lagnam);
-      setText('metaLagnam', RASI_NAMES[lagnaRasiIdx] + ' ' + formatDegMin(siderealLon.lagnam - lagnaRasiIdx * 30) + (isManualLagnam ? ' (கைமுறை தேர்வு)' : ''));
+      setText('metaLagnam', RASI_NAMES[lagnaRasiIdx] + ' ' + formatDegMin(siderealLon.lagnam - lagnaRasiIdx * 30));
 
       var moonNak = getNakshatraInfo(siderealLon.moon);
       var moonRasiIdx = getRasiIndex(siderealLon.moon);
@@ -1781,11 +1736,21 @@
       }
 
       // ---- Rasi & Navamsa chart house placement ----
+      // South Indian charts use FIXED zodiac boxes: Box N always corresponds
+      // to the same rasi (Box1=Mesham ... Box8=Vrischigam ... Box12=Meenam),
+      // for both the Rasi (D1) and Navamsam (D9) charts alike. Planets are
+      // placed by their own sign index directly - never shifted relative to
+      // the Lagnam. Only the diagonal Lagnam cut-line marker moves, to
+      // whichever fixed box the ascendant currently falls in.
       for (var hi = 1; hi <= 12; hi++) {
         var rc = document.getElementById('rasiHouse' + hi + 'Planets');
         if (rc) { rc.textContent = ''; }
         var nc = document.getElementById('navamsaHouse' + hi + 'Planets');
         if (nc) { nc.textContent = ''; }
+        var rcCell = document.getElementById('rasiHouse' + hi);
+        if (rcCell) { rcCell.classList.remove('lagnam-house'); }
+        var ncCell = document.getElementById('navamsaHouse' + hi);
+        if (ncCell) { ncCell.classList.remove('lagnam-house'); }
       }
 
       var navamsaLagnaIdx = getNavamsaIndex(siderealLon.lagnam);
@@ -1795,8 +1760,8 @@
         var plon = siderealLon[pr.key];
         var pSignIdx = getRasiIndex(plon);
         var pNavIdx = getNavamsaIndex(plon);
-        var rHouse = ((pSignIdx - lagnaRasiIdx + 12) % 12) + 1;
-        var nHouse = ((pNavIdx - navamsaLagnaIdx + 12) % 12) + 1;
+        var rHouse = pSignIdx + 1;  // Box N = fixed rasi (Mesham=1 ... Meenam=12)
+        var nHouse = pNavIdx + 1;   // Box N = fixed navamsa-rasi, same layout
         var tagText = pr.tag + (retro[pr.key] ? '(வ)' : '');
 
         rasiHouseTags[rHouse] = (rasiHouseTags[rHouse] || []).concat([tagText]);
@@ -1808,6 +1773,14 @@
         var nEl = document.getElementById('navamsaHouse' + hn + 'Planets');
         if (nEl && navamsaHouseTags[hn]) { nEl.textContent = navamsaHouseTags[hn].join(' '); }
       }
+
+      // Move the Lagnam diagonal cut-line to the box matching the
+      // calculated Lagnam rasi (Rasi chart) and Lagnam navamsa (Navamsam chart).
+      var rasiLagnamCell = document.getElementById('rasiHouse' + (lagnaRasiIdx + 1));
+      if (rasiLagnamCell) { rasiLagnamCell.classList.add('lagnam-house'); }
+      var navamsaLagnamCell = document.getElementById('navamsaHouse' + (navamsaLagnaIdx + 1));
+      if (navamsaLagnamCell) { navamsaLagnamCell.classList.add('lagnam-house'); }
+
       var rasiSub = document.getElementById('rasiChartCenterSub');
       if (rasiSub) { rasiSub.textContent = RASI_NAMES[lagnaRasiIdx] + ' லக்னம்'; }
       var navSub = document.getElementById('navamsaChartCenterSub');
