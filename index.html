@@ -613,11 +613,11 @@
     #docFrame{
       height:100%;
       min-height:0;
-      padding:4mm 5mm;
+      padding:3mm 5mm;
       overflow:hidden;
       transform-origin:top center;
-      font-size:11px;
-      line-height:1.3;
+      font-size:10.5px;
+      line-height:1.25;
     }
     #docFrame::before{
       inset:4px;
@@ -626,22 +626,28 @@
     /* Slightly tighter spacing across the board in print, so the
        document comfortably fits one page without relying solely on
        the JS auto-scale safety net. */
-    #docMainTitleBar{ margin:4px 0 3px; padding:3px 0; }
-    #docMainTitleBar h2{ font-size:15px; }
-    #birthMetaTable td{ padding:2px 6px; font-size:10.5px; }
-    .section-title-bar{ margin-top:6px; padding:2px 0; font-size:11px; }
-    #grahaNilaiTable{ font-size:9.8px; }
-    #grahaNilaiTable th{ padding:2px 3px; font-size:9.5px; }
-    #grahaNilaiTable td{ padding:2px 3px; }
-    #chartsRow{ margin-top:6px; gap:8px; }
-    .rasi-cell{ padding:2px; font-size:9px; }
-    .rasi-cell .house-planets{ font-size:9.5px; margin-top:8px; }
-    .rasi-center .center-title{ font-size:12px; }
-    #dasaIruppuSection{ margin-top:6px; }
-    #currentDasaStatus{ font-size:9.5px; padding:2px 0 4px; }
-    #dasaIruppuTable{ font-size:9.5px; }
-    #dasaIruppuTable th, #dasaIruppuTable td{ padding:2px 4px; }
-    #docFooter{ margin-top:6px; padding-top:4px; }
+    #docHeaderBar{ padding:5px 10px; }
+    #docHeaderLeftIcon,
+    #docHeaderRightIcon{ width:46px; height:46px; font-size:26px; }
+    #docShopName{ font-size:19px; }
+    #docMainTitleBar{ margin:3px 0 2px; padding:2px 0; }
+    #docMainTitleBar h2{ font-size:14px; }
+    #birthMetaTable td{ padding:1.5px 6px; font-size:10px; }
+    .section-title-bar{ margin-top:4px; padding:2px 0; font-size:10.5px; }
+    #grahaNilaiTable{ font-size:9.3px; }
+    #grahaNilaiTable th{ padding:1.5px 3px; font-size:9px; }
+    #grahaNilaiTable td{ padding:1.5px 3px; }
+    #chartsRow{ margin-top:4px; gap:8px; }
+    .rasi-grid{ aspect-ratio:1.3/1; }
+    .rasi-cell{ padding:2px; font-size:8.5px; }
+    .rasi-cell .house-planets{ font-size:9px; margin-top:7px; }
+    .rasi-center .center-title{ font-size:11px; }
+    .rasi-center .center-sub{ font-size:7.5px; }
+    #dasaIruppuSection{ margin-top:4px; }
+    #currentDasaStatus{ font-size:9px; padding:1.5px 0 3px; }
+    #dasaIruppuTable{ font-size:9px; }
+    #dasaIruppuTable th, #dasaIruppuTable td{ padding:1.5px 4px; }
+    #docFooter{ margin-top:4px; padding-top:3px; font-size:8.5px; }
 
     /* Prevent internal blocks from splitting awkwardly if the page is tight */
     #docHeaderBar,
@@ -778,8 +784,22 @@
         </div>
 
         <div class="form-field">
-          <label for="birthPlaceInput">Birth Place <span class="en">/ பிறந்த இடம்</span></label>
-          <input type="text" id="birthPlaceInput" name="birthPlaceInput" placeholder="Town / District / State">
+          <label for="stateInput">State <span class="en">/ மாநிலம்</span></label>
+          <select id="stateInput" name="stateInput">
+            <option value="தமிழ்நாடு">தமிழ்நாடு (Tamil Nadu)</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="districtInput">District <span class="en">/ மாவட்டம்</span></label>
+          <select id="districtInput" name="districtInput">
+            <option value="">-- மாவட்டத்தை தேர்ந்தெடுக்கவும் --</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label for="townInput">Town / Village <span class="en">/ ஊர் (விருப்பம்)</span></label>
+          <input type="text" id="townInput" name="townInput" placeholder="e.g. Attur, Mettur...">
         </div>
 
         <div class="form-field">
@@ -795,6 +815,25 @@
         <div class="form-field">
           <label for="longitudeInput">Longitude <span class="en">/ தீர்க்கரேகை</span></label>
           <input type="text" id="longitudeInput" name="longitudeInput" placeholder="e.g. 80.2707 E">
+        </div>
+
+        <div class="form-field full-span">
+          <label for="manualLagnamInput">Manual Lagnam Override <span class="en">/ லக்னம் தெரிந்தால் தேர்ந்தெடுக்கவும்</span></label>
+          <select id="manualLagnamInput" name="manualLagnamInput">
+            <option value="">தானியங்கி கணிப்பு (Auto Calculation)</option>
+            <option value="மேஷம்">மேஷம்</option>
+            <option value="ரிஷபம்">ரிஷபம்</option>
+            <option value="மிதுனம்">மிதுனம்</option>
+            <option value="கடகம்">கடகம்</option>
+            <option value="சிம்மம்">சிம்மம்</option>
+            <option value="கன்னி">கன்னி</option>
+            <option value="துலாம்">துலாம்</option>
+            <option value="விருச்சிகம்">விருச்சிகம்</option>
+            <option value="தனுசு">தனுசு</option>
+            <option value="மகரம்">மகரம்</option>
+            <option value="கும்பம்">கும்பம்</option>
+            <option value="மீனம்">மீனம்</option>
+          </select>
         </div>
 
       </div>
@@ -1045,6 +1084,14 @@
      COLLECT INPUT FORM VALUES
      ========================================================= */
   function getFormValues(){
+    var state = document.getElementById('stateInput').value;
+    var district = document.getElementById('districtInput').value;
+    var town = document.getElementById('townInput').value.trim();
+    var placeParts = [];
+    if (town) { placeParts.push(town); }
+    if (district) { placeParts.push(district); }
+    if (state) { placeParts.push(state); }
+
     return {
       // Shop / admin details
       shopName:        document.getElementById('shopNameInput').value.trim(),
@@ -1060,10 +1107,14 @@
       gender:          document.getElementById('genderInput').value,
       dob:             document.getElementById('dobInput').value,
       tob:             document.getElementById('tobInput').value,
-      birthPlace:      document.getElementById('birthPlaceInput').value.trim(),
+      state:           state,
+      district:        district,
+      town:            town,
+      birthPlace:      placeParts.join(', '),
       latitude:        document.getElementById('latitudeInput').value.trim(),
       longitude:       document.getElementById('longitudeInput').value.trim(),
-      timeCorrection:  document.getElementById('timeCorrectionInput').value.trim()
+      timeCorrection:  document.getElementById('timeCorrectionInput').value.trim(),
+      manualLagnam:    document.getElementById('manualLagnamInput').value
     };
   }
 
@@ -1118,6 +1169,70 @@
     var num = parseFloat(s.replace(/[^0-9.]/g, ''));
     return isNaN(num) ? 0 : sign * num;
   }
+
+  /* =========================================================================
+     TAMIL NADU DISTRICT -> COORDINATE LOOKUP (district headquarters, approx.)
+     ========================================================================= */
+  var TN_DISTRICT_COORDS = {
+    "Ariyalur":        { lat: 11.1401, lon: 79.0782 },
+    "Chengalpattu":    { lat: 12.6819, lon: 79.9888 },
+    "Chennai":         { lat: 13.0827, lon: 80.2707 },
+    "Coimbatore":      { lat: 11.0168, lon: 76.9558 },
+    "Cuddalore":       { lat: 11.7480, lon: 79.7714 },
+    "Dharmapuri":      { lat: 12.1277, lon: 78.1580 },
+    "Dindigul":        { lat: 10.3673, lon: 77.9803 },
+    "Erode":           { lat: 11.3410, lon: 77.7172 },
+    "Kallakurichi":    { lat: 11.7401, lon: 78.9597 },
+    "Kanchipuram":     { lat: 12.8342, lon: 79.7036 },
+    "Kanyakumari":     { lat: 8.0883,  lon: 77.5385 },
+    "Karur":           { lat: 10.9601, lon: 78.0766 },
+    "Krishnagiri":     { lat: 12.5186, lon: 78.2137 },
+    "Madurai":         { lat: 9.9252,  lon: 78.1198 },
+    "Mayiladuthurai":  { lat: 11.1023, lon: 79.6539 },
+    "Nagapattinam":    { lat: 10.7672, lon: 79.8449 },
+    "Namakkal":        { lat: 11.2189, lon: 78.1677 },
+    "Nilgiris":        { lat: 11.4064, lon: 76.6932 },
+    "Perambalur":      { lat: 11.2342, lon: 78.8807 },
+    "Pudukkottai":     { lat: 10.3813, lon: 78.8213 },
+    "Ramanathapuram":  { lat: 9.3639,  lon: 78.8395 },
+    "Ranipet":         { lat: 12.9249, lon: 79.3308 },
+    "Salem":           { lat: 11.6643, lon: 78.1460 },
+    "Sivaganga":       { lat: 9.8433,  lon: 78.4809 },
+    "Tenkasi":         { lat: 8.9591,  lon: 77.3152 },
+    "Thanjavur":       { lat: 10.7870, lon: 79.1378 },
+    "Theni":           { lat: 10.0104, lon: 77.4768 },
+    "Thoothukudi":     { lat: 8.7642,  lon: 78.1348 },
+    "Tiruchirappalli": { lat: 10.7905, lon: 78.7047 },
+    "Tirunelveli":     { lat: 8.7139,  lon: 77.7567 },
+    "Tirupathur":      { lat: 12.4950, lon: 78.5686 },
+    "Tiruppur":        { lat: 11.1085, lon: 77.3411 },
+    "Tiruvallur":      { lat: 13.1231, lon: 79.9120 },
+    "Tiruvannamalai":  { lat: 12.2253, lon: 79.0747 },
+    "Tiruvarur":       { lat: 10.7661, lon: 79.6345 },
+    "Vellore":         { lat: 12.9165, lon: 79.1325 },
+    "Viluppuram":      { lat: 11.9401, lon: 79.4861 },
+    "Virudhunagar":    { lat: 9.5851,  lon: 77.9624 }
+  };
+
+  function populateDistrictDropdown(){
+    var sel = document.getElementById('districtInput');
+    if (!sel) { return; }
+    var names = Object.keys(TN_DISTRICT_COORDS).sort();
+    for (var i = 0; i < names.length; i++) {
+      var opt = document.createElement('option');
+      opt.value = names[i];
+      opt.textContent = names[i];
+      sel.appendChild(opt);
+    }
+    sel.addEventListener('change', function(){
+      var coords = TN_DISTRICT_COORDS[sel.value];
+      if (coords) {
+        document.getElementById('latitudeInput').value = coords.lat.toFixed(4) + ' N';
+        document.getElementById('longitudeInput').value = coords.lon.toFixed(4) + ' E';
+      }
+    });
+  }
+  populateDistrictDropdown();
 
   // ---- Sun geocentric position (also serves as Earth's orbital elements) ----
   function sunPosition(d){
@@ -1601,9 +1716,23 @@
       setText('metaKaranam', getKaranam(sun.lon, moon.lon));
       setText('metaTamilDayDate', getTamilDayDate(siderealLon.sun));
 
+      // ---- Manual Lagnam Override: if the astrologer already knows the
+      //      correct Lagnam rasi, force it here (keeping the auto-calculated
+      //      degree-within-sign as the best available estimate) so every
+      //      downstream house/chart placement lines up against it. ----
+      var isManualLagnam = false;
+      if (data.manualLagnam) {
+        var manualIdx = RASI_NAMES.indexOf(data.manualLagnam);
+        if (manualIdx !== -1) {
+          var autoDegInSign = siderealLon.lagnam - getRasiIndex(siderealLon.lagnam) * 30;
+          siderealLon.lagnam = normalizeDeg(manualIdx * 30 + autoDegInSign);
+          isManualLagnam = true;
+        }
+      }
+
       // ---- Lagnam + Rasi/Natchathiram/Padam meta ----
       var lagnaRasiIdx = getRasiIndex(siderealLon.lagnam);
-      setText('metaLagnam', RASI_NAMES[lagnaRasiIdx] + ' ' + formatDegMin(siderealLon.lagnam - lagnaRasiIdx * 30));
+      setText('metaLagnam', RASI_NAMES[lagnaRasiIdx] + ' ' + formatDegMin(siderealLon.lagnam - lagnaRasiIdx * 30) + (isManualLagnam ? ' (கைமுறை தேர்வு)' : ''));
 
       var moonNak = getNakshatraInfo(siderealLon.moon);
       var moonRasiIdx = getRasiIndex(siderealLon.moon);
